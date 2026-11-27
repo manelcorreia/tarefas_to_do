@@ -72,25 +72,25 @@ class TarefaService:
             raise NaoExisteTarefaComID("Não existe tarefa com esse id")
         return TarefaResponse.model_validate(tarefa)
 
-    def listar_todas_tarefas(self, utilizador_id: int) -> list[TarefaResponse]:
-        tarefas = self.repositorio.ver_todas_tarefas(utilizador_id)
+    def listar_todas_tarefas(self, utilizador_id: int, skip: int, limit: int) -> list[TarefaResponse]:
+        tarefas = self.repositorio.ver_todas_tarefas(utilizador_id, skip, limit)
         return [TarefaResponse.model_validate(t) for t in tarefas]
 
-    def listar_todas_tarefas_concluidas(self, utilizador_id: int) -> list[TarefaResponse]:
-        tarefas = self.repositorio.ver_tarefas_concluidas(utilizador_id)
+    def listar_todas_tarefas_concluidas(self, utilizador_id: int, skip: int, limit: int) -> list[TarefaResponse]:
+        tarefas = self.repositorio.ver_tarefas_concluidas(utilizador_id, skip, limit)
         return [TarefaResponse.model_validate(t) for t in tarefas]
 
-    def listar_tarefas_x_prioridade(self, utilizador_id: int, prioridade: int) -> list[TarefaResponse]:
-        tarefas = self.repositorio.ver_tarefas_de_x_prioridade(utilizador_id, prioridade)
+    def listar_tarefas_x_prioridade(self, utilizador_id: int, prioridade: int, skip: int, limit: int) -> list[TarefaResponse]:
+        tarefas = self.repositorio.ver_tarefas_de_x_prioridade(utilizador_id, prioridade, skip, limit)
         return [TarefaResponse.model_validate(t) for t in tarefas]
 
-    def listar_tarefas_min_prioridade(self, utilizador_id: int, prioridade: int) -> list[TarefaResponse]:
-        tarefas = self.repositorio.ver_tarefas_min_prioridade(utilizador_id, prioridade)
+    def listar_tarefas_min_prioridade(self, utilizador_id: int, prioridade: int, skip: int, limit: int) -> list[TarefaResponse]:
+        tarefas = self.repositorio.ver_tarefas_min_prioridade(utilizador_id, prioridade, skip, limit)
         return [TarefaResponse.model_validate(t) for t in tarefas]
 
-    def listar_tarefas_max_prioridade(self, utilizador_id: int, prioridade: int) -> list[TarefaResponse]:
-        tarefas = self.repositorio.ver_tarefas_max_prioridade(utilizador_id, prioridade)
+    def listar_tarefas_max_prioridade(self, utilizador_id: int, prioridade: int, skip: int, limit: int) -> list[TarefaResponse]:
+        tarefas = self.repositorio.ver_tarefas_max_prioridade(utilizador_id, prioridade, skip, limit)
         return [TarefaResponse.model_validate(t) for t in tarefas]
 
-    def numero_tarefas_pendentes_por_prioridade(self, utilizador_id: int, prioridade: int) -> int:
-        return self.repositorio.contar_tarefas_ativas_por_prioridade(utilizador_id, prioridade)
+    def numero_tarefas_pendentes_por_prioridade(self, utilizador_id: int, prioridade: int, skip: int, limit: int) -> int:
+        return self.repositorio.contar_tarefas_ativas_por_prioridade(utilizador_id, prioridade, skip, limit)

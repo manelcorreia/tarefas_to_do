@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Query, status
 
 from api.dependencies import TarefaServiceDep
 from schemas.tarefa_base_model import TarefaResponse, TarefaCreate, TarefaUpdate
@@ -18,7 +18,7 @@ def lista_tarefas(
         skip: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=0, le=20)] = 5,
 ):
-    return service.listar_todas_tarefas(utilizador_id)
+    return service.listar_todas_tarefas(utilizador_id, skip, limit)
 
 @router.get("/concluidas", response_model=list[TarefaResponse], status_code=status.HTTP_200_OK)
 def listar_tarefas_concluidas(
@@ -27,7 +27,7 @@ def listar_tarefas_concluidas(
         skip: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=0, le=20)] = 5,
 ):
-    return service.listar_todas_tarefas_concluidas(utilizador_id)
+    return service.listar_todas_tarefas_concluidas(utilizador_id, skip, limit)
 
 @router.get("/prioridade/{prioridade}", response_model=list[TarefaResponse], status_code=status.HTTP_200_OK)
 def listar_tarefas_x_prioridades(
@@ -37,7 +37,7 @@ def listar_tarefas_x_prioridades(
         skip: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=0, le=20)] = 5,
 ):
-    return service.listar_tarefas_x_prioridade(utilizador_id, prioridade)
+    return service.listar_tarefas_x_prioridade(utilizador_id, prioridade, skip, limit)
 
 @router.get("/prioridade/{prioridade}/max", response_model=list[TarefaResponse], status_code=status.HTTP_200_OK)
 def listar_tarefas_menor_que_prioridade(
@@ -47,7 +47,7 @@ def listar_tarefas_menor_que_prioridade(
         skip: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=0, le=20)] = 5,
 ):
-    return service.listar_tarefas_max_prioridade(utilizador_id, prioridade)
+    return service.listar_tarefas_max_prioridade(utilizador_id, prioridade, skip, limit)
 
 @router.get("/prioridade/{prioridade}/min", response_model=list[TarefaResponse], status_code=status.HTTP_200_OK)
 def listar_tarefas_maior_que_prioridade(
@@ -57,7 +57,7 @@ def listar_tarefas_maior_que_prioridade(
         skip: Annotated[int, Query(ge=0)] = 0,
         limit: Annotated[int, Query(ge=0, le=20)] = 5,
 ):
-    return service.listar_tarefas_min_prioridade(utilizador_id, prioridade)
+    return service.listar_tarefas_min_prioridade(utilizador_id, prioridade, skip, limit)
 
 @router.get("/tarefa/{tarefa_id}", response_model=TarefaResponse, status_code=status.HTTP_200_OK)
 def obter_tarefa(tarefa_id: int, utilizador_id: int, service: TarefaServiceDep):
@@ -72,5 +72,11 @@ def atualizar_tarefa(utilizador_id: int, tarefa_id: int, tarefa: TarefaUpdate, s
     return service.atualizar_tarefa(utilizador_id, tarefa_id, tarefa)
 
 @router.get("/pendentes/prioridade/{prioridade}", response_model=int, status_code=status.HTTP_200_OK)
-def numero_tarefas_pendentes(utilizador_id: int, prioridade: int, service: TarefaServiceDep) -> int:
-    return service.numero_tarefas_pendentes_por_prioridade(utilizador_id, prioridade)
+def numero_tarefas_pendentes(
+        utilizador_id: int,
+        prioridade: int,
+        service: TarefaServiceDep,
+        skip: Annotated[int, Query(ge=0)] = 0,
+        limit: Annotated[int, Query(ge=0, le=20)] = 5,
+) -> int:
+    return service.numero_tarefas_pendentes_por_prioridade(utilizador_id, prioridade, skip, limit)

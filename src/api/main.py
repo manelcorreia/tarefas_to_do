@@ -17,35 +17,35 @@ app.include_router(tarefas_router)
 app.include_router(utilizadores_router)
 
 @app.exception_handler(NaoExisteTarefaComID)
-def nao_existe_tarefa_com_id(request: Request, exc: NaoExisteTarefaComID):
+async def nao_existe_tarefa_com_id(request: Request, exc: NaoExisteTarefaComID):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 @app.exception_handler(JaExisteTarefaComNome)
-def ja_existe_tarefa_com_nome(request: Request, exc: JaExisteTarefaComNome):
+async def ja_existe_tarefa_com_nome(request: Request, exc: JaExisteTarefaComNome):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(TarefaJaTemEssaPrioridade)
-def tarefa_ja_tem_essa_prioridade(request: Request, exc: TarefaJaTemEssaPrioridade):
+async def tarefa_ja_tem_essa_prioridade(request: Request, exc: TarefaJaTemEssaPrioridade):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(TarefaNaoConcluida)
-def tarefa_ainda_nao_esta_concluida(request: Request, exc: TarefaNaoConcluida):
+async def tarefa_ainda_nao_esta_concluida(request: Request, exc: TarefaNaoConcluida):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(TarefaJaConcluida)
-def tarefa_ja_concluida(request: Request, exc: TarefaJaConcluida):
+async def tarefa_ja_concluida(request: Request, exc: TarefaJaConcluida):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(EmailJaEmUso)
-def email_ja_registado(request: Request, exc: EmailJaEmUso):
+async def email_ja_registado(request: Request, exc: EmailJaEmUso):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(NomeUtilizadorJaEmUso)
-def nome_utilizador_ja_registado(request: Request, exc: NomeUtilizadorJaEmUso):
+async def nome_utilizador_ja_registado(request: Request, exc: NomeUtilizadorJaEmUso):
     return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(UtilizadorNaoEncontrado)
-def utilizador_nao_encontrado(request: Request, exc: UtilizadorNaoEncontrado):
+async def utilizador_nao_encontrado(request: Request, exc: UtilizadorNaoEncontrado):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 @app.get("/")

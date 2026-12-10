@@ -42,22 +42,6 @@ class UtilizadorRepositorio:
         self.session.delete(utilizador)
         return True
 
-    def fazer_login(self, email: str, password: str) -> UtilizadorModel | None:
-        """fazer login"""
-        comando = select(UtilizadorModel).where(UtilizadorModel.email == email, UtilizadorModel.password == password)
-        utilizador = self.session.scalars(comando).one_or_none()
-        if utilizador is not None:
-            return utilizador
-        return None
-
-    def confirmar_com_password(self, utilizador_id: int, password: str) -> bool:
-        """confirmar qualquer ação através da password"""
-        comando = select(UtilizadorModel).where(UtilizadorModel.id == utilizador_id, UtilizadorModel.password == password)
-        utilizador = self.session.scalars(comando).one_or_none()
-        if utilizador:
-            return True
-        return False
-
     def obter_utilizador_por_id(self, utilizador_id: int) -> UtilizadorModel | None:
         """obter utilizador por id"""
         utilizador = self.session.get(UtilizadorModel, utilizador_id)

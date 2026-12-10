@@ -3,7 +3,7 @@ import uvicorn
 from fastapi.responses import JSONResponse
 
 from api.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
-    TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado
+    TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, TokenInvalidoError
 from api.routers.tarefas import router as tarefas_router
 from api.routers.utilizadores import router_utilizador as utilizadores_router
 
@@ -47,6 +47,10 @@ async def nome_utilizador_ja_registado(request: Request, exc: NomeUtilizadorJaEm
 @app.exception_handler(UtilizadorNaoEncontrado)
 async def utilizador_nao_encontrado(request: Request, exc: UtilizadorNaoEncontrado):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+@app.exception_handler(TokenInvalidoError)
+async def token_invalido(request: Request, exc: TokenInvalidoError):
+    return JSONResponse(status_code=401, content={"detail": str(exc)})
 
 @app.get("/")
 def root():

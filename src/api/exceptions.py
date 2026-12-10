@@ -21,3 +21,6 @@ class NomeUtilizadorJaEmUso(Exception):
 
 class UtilizadorNaoEncontrado(Exception):
     pass
+
+class TokenInvalidoError(Exception):
+    pass

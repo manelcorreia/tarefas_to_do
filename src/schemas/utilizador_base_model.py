@@ -49,17 +49,22 @@ class UtilizadorUpdate(BaseModel):
 
     @field_validator('nome')
     @classmethod
-    def validar_nome(cls, valor: str) -> str:
+    def validar_nome(cls, valor: str) -> str | None:
+        if valor is None:
+            return valor
         if any(l.isdigit() for l in valor):
             raise ValueError("Nome não pode ter números")
         return valor
 
     @field_validator('password')
     @classmethod
-    def validar_password(cls, valor: str) -> str:
+    def validar_password(cls, valor: str) -> str| None:
         tem_especial = any(l in string.punctuation for l in valor)
         tem_numero = any(l.isdigit() for l in valor)
         tem_maiuscula = any(l.isupper() for l in valor)
+
+        if valor is None:
+            return valor
 
         if len(valor) < 8:
             raise ValueError("Password deve ter pelo menos 8 caracteres")

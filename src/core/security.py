@@ -1,4 +1,4 @@
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, timezone
 
 import jwt
 from pwdlib import PasswordHash
@@ -15,11 +15,11 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return password_hash.verify(password, hashed_password)
 
 def criar_token(utilizador_id: int, tipo: str, validade: timedelta) -> str:
-    agora = datetime.now() + validade
+    agora = datetime.now(timezone.utc)
     payload = {
         "sub": str(utilizador_id),
         "type": tipo,
-        "iac": agora,
+        "iat": agora,
         "exp": agora + validade
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)

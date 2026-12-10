@@ -1,0 +1,34 @@
+from datetime import timedelta, datetime
+
+import jwt
+from pwdlib import PasswordHash
+
+from api.exceptions import TokenInvalidoError
+from core.config import ALGORITHM, SECRET_KEY
+
+password_hash = PasswordHash.recommended()
+
+def hash_password(password: str) -> str:
+    return password_hash.hash(password)
+
+def verify_password(password: str, hashed_password: str) -> bool:
+    return password_hash.verify(password, hashed_password)
+
+def criar_token(utilizador_id: int, tipo: str, validade: timedelta) -> str:
+    agora = datetime.now() + validade
+    payload = {
+        "sub": str(utilizador_id),
+        "type": tipo,
+        "iac": agora,
+        "exp": agora + validade
+    }
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+def ler_token(token: str, tipo: str) -> int:
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except jwt.InvalidTokenError:
+        raise TokenInvalidoError("Token invalido ou expirado")
+    if payload["type"] != tipo:
+        raise TokenInvalidoError("Tipo de token errado")
+    return int(payload["sub"])

@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 
-from api.exceptions import JaExisteTarefaComNome, NaoExisteTarefaComID, TarefaJaTemEssaPrioridade, TarefaJaConcluida, \
+from core.exceptions import JaExisteTarefaComNome, NaoExisteTarefaComID, TarefaJaTemEssaPrioridade, TarefaJaConcluida, \
     TarefaNaoConcluida
 from repositories.tarefa_repositorio import TarefaRepositorio
-from schemas.tarefa_base_model import TarefaCreate, TarefaResponse, TarefaUpdate
+from schemas.tarefa_schema import TarefaCreate, TarefaResponse, TarefaUpdate
 
 
 class TarefaService:
@@ -16,7 +16,7 @@ class TarefaService:
             raise JaExisteTarefaComNome("Já existe uma tarefa registada com esse nome")
 
         try:
-            nova_tarefa = self.repositorio.nova_tarefa(dados)
+            nova_tarefa = self.repositorio.nova_tarefa(dados.nome, dados.prioridade)
             self.session.commit()
             self.session.refresh(nova_tarefa)
             schema = TarefaResponse.model_validate(nova_tarefa)
@@ -56,7 +56,8 @@ class TarefaService:
                     raise TarefaJaConcluida("A tarefa já está concluída")
                 raise TarefaNaoConcluida("A tarefa ainda não está concluída")
 
-            schema = self.repositorio.atualizar(tarefa, dados)
+            campos = dados.model_dump(exclude_unset=True)
+            schema = self.repositorio.atualizar(tarefa, campos)
             self.session.commit()
             self.session.refresh(schema)
             atualizada = TarefaResponse.model_validate(schema)

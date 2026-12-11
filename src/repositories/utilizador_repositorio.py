@@ -1,38 +1,34 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from src.models.utilizador_model import UtilizadorModel
-from src.schemas.utilizador_base_model import UtilizadorCreate, UtilizadorUpdate
 
 
 class UtilizadorRepositorio:
     def __init__(self, session: Session):
         self.session = session
 
-    def registar_utilizador(self, dados: UtilizadorCreate) -> UtilizadorModel:
+    def registar_utilizador(self, nome: str, nome_utilizador: str, email: str, password_hash: str) -> UtilizadorModel:
         """registar novo utilizador"""
-        novo_utilizador = UtilizadorModel(**dados.model_dump())
+        novo_utilizador = UtilizadorModel(nome=nome, nome_utilizador=nome_utilizador, email=email, password_hash=password_hash)
         self.session.add(novo_utilizador)
         return novo_utilizador
 
-    def obter_por_nome_utilizador(self, nome_utilizador: str) -> UtilizadorModel:
+    def obter_por_nome_utilizador(self, nome_utilizador: str) -> UtilizadorModel | None:
         """obter utilizador por nome utilizador"""
         comando = select(UtilizadorModel).where(UtilizadorModel.nome_utilizador == nome_utilizador)
         utilizador = self.session.scalars(comando).one_or_none()
         return utilizador
 
-    def obter_por_email(self, email_utilizador: str) -> UtilizadorModel:
+    def obter_por_email(self, email_utilizador: str) -> UtilizadorModel | None:
         """obter utilizador por email"""
         comando = select(UtilizadorModel).where(UtilizadorModel.email == email_utilizador)
         utilizador = self.session.scalars(comando).one_or_none()
         return utilizador
 
-    def atualizar_dados_utilizador(self, dados: UtilizadorUpdate, utilizador: UtilizadorModel) -> UtilizadorModel:
+    def atualizar_dados_utilizador(self, campos: dict, utilizador: UtilizadorModel) -> UtilizadorModel:
         """atualizar dados utilizador"""
-        dados_utilizador = dados.model_dump(exclude_unset=True)
-
-        for campo, valor in dados_utilizador.items():
+        for campo, valor in campos.items():
             setattr(utilizador, campo, valor)
-
         return utilizador
 
     def apagar_utilizador(self, utilizador: UtilizadorModel) -> bool:

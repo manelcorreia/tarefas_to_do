@@ -1,7 +1,7 @@
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from src.models.tarefa_model import TarefaModel
-from src.schemas.tarefa_base_model import TarefaCreate, TarefaUpdate
+from src.schemas.tarefa_schema import TarefaCreate, TarefaUpdate
 
 class TarefaRepositorio:
     def __init__(self, session: Session):
@@ -16,9 +16,9 @@ class TarefaRepositorio:
         tarefa = self.session.scalars(comando).one_or_none()
         return tarefa
 
-    def nova_tarefa(self, dados: TarefaCreate) -> TarefaModel:
+    def nova_tarefa(self, nome: str, prioridade: int) -> TarefaModel:
         """criar uma nova tarefa"""
-        tarefa = TarefaModel(**dados.model_dump())
+        tarefa = TarefaModel(nome=nome, prioridade=prioridade)
         self.session.add(tarefa)
         return tarefa
 
@@ -27,13 +27,10 @@ class TarefaRepositorio:
         comando = select(TarefaModel).where(TarefaModel.utilizador_id == utilizador_id, TarefaModel.id == tarefa_id)
         return self.session.scalars(comando).one_or_none()
 
-    def atualizar(self, tarefa: TarefaModel, dados: TarefaUpdate):
+    def atualizar(self, tarefa: TarefaModel, campos: dict):
         """atualizar tarefa pelo id"""
-        dados_atualizados = dados.model_dump(exclude_unset=True)
-
-        for campo, valor in dados_atualizados.items():
+        for campo, valor in campos.items():
             setattr(tarefa, campo, valor)
-
         return tarefa
 
     def remover(self, tarefa: TarefaModel) -> None:

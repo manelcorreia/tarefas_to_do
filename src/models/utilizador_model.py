@@ -15,8 +15,8 @@ class UtilizadorModel(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nome: Mapped[str] = mapped_column(String(120))
     nome_utilizador: Mapped[str] = mapped_column(String(120), unique=True)
-    email: Mapped[str] = mapped_column(String(120), unique=True)
-    password: Mapped[str] = mapped_column(String(120))
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(250))
 
     tarefas: Mapped[list["TarefaModel"]] = relationship(back_populates="utilizador", cascade="all, delete-orphan", lazy="selectin")
 

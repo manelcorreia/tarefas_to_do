@@ -2,7 +2,7 @@ import string
 
 from pydantic import BaseModel, Field, field_validator, EmailStr, ConfigDict
 
-from src.schemas.tarefa_base_model import TarefaResponse
+from src.schemas.tarefa_schema import TarefaResponse
 
 
 class UtilizadorBaseModel(BaseModel):
@@ -59,12 +59,12 @@ class UtilizadorUpdate(BaseModel):
     @field_validator('password')
     @classmethod
     def validar_password(cls, valor: str) -> str| None:
+        if valor is None:
+            return valor
+
         tem_especial = any(l in string.punctuation for l in valor)
         tem_numero = any(l.isdigit() for l in valor)
         tem_maiuscula = any(l.isupper() for l in valor)
-
-        if valor is None:
-            return valor
 
         if len(valor) < 8:
             raise ValueError("Password deve ter pelo menos 8 caracteres")

@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from api.dependencies import TarefaServiceDep
-from schemas.tarefa_base_model import TarefaResponse, TarefaCreate, TarefaUpdate
+from schemas.tarefa_schema import TarefaResponse, TarefaCreate, TarefaUpdate
 
 router = APIRouter(prefix="/tarefas", tags=["tarefas"])
 

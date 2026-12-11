@@ -6,8 +6,8 @@ from services.utilizador_service import UtilizadorService
 from src.core.engine import SessionLocal
 from src.repositories.tarefa_repositorio import TarefaRepositorio
 from src.repositories.utilizador_repositorio import UtilizadorRepositorio
-from src.schemas.tarefa_base_model import TarefaCreate, TarefaUpdate, TarefaResponse
-from src.schemas.utilizador_base_model import UtilizadorCreate, UtilizadorDetalhe, UtilizadorUpdate
+from src.schemas.tarefa_schema import TarefaCreate, TarefaUpdate, TarefaResponse
+from src.schemas.utilizador_schema import UtilizadorCreate, UtilizadorDetalhe, UtilizadorUpdate
 from src.services.tarefa_service import TarefaService
 
 def main():

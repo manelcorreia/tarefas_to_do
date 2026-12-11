@@ -2,7 +2,7 @@ from fastapi import FastAPI, Request
 import uvicorn
 from fastapi.responses import JSONResponse
 
-from api.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
+from core.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
     TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, TokenInvalidoError
 from api.routers.tarefas import router as tarefas_router
 from api.routers.utilizadores import router_utilizador as utilizadores_router

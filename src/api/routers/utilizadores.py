@@ -1,7 +1,7 @@
-from fastapi import APIRouter, status, HTTPException
+from fastapi import APIRouter, status
 
 from schemas.login_request import LoginRequest
-from schemas.utilizador_base_model import UtilizadorResponse, UtilizadorCreate, UtilizadorDetalhe, UtilizadorUpdate
+from schemas.utilizador_schema import UtilizadorResponse, UtilizadorCreate, UtilizadorDetalhe, UtilizadorUpdate
 from api.dependencies import UtilizadorServiceDep
 
 router_utilizador = APIRouter(prefix="/utilizador", tags=["utilizador"])

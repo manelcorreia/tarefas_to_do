@@ -7,9 +7,9 @@ class UtilizadorRepositorio:
     def __init__(self, session: Session):
         self.session = session
 
-    def registar_utilizador(self, nome: str, nome_utilizador: str, email: str, password_hash: str) -> UtilizadorModel:
+    def registar_utilizador(self, nome: str, nome_utilizador: str, email: str, password_hash: str, cargo: str | None = None) -> UtilizadorModel:
         """registar novo utilizador"""
-        novo_utilizador = UtilizadorModel(nome=nome, nome_utilizador=nome_utilizador, email=email, password_hash=password_hash)
+        novo_utilizador = UtilizadorModel(nome=nome, nome_utilizador=nome_utilizador, email=email, password_hash=password_hash, cargo=cargo)
         self.session.add(novo_utilizador)
         return novo_utilizador
 

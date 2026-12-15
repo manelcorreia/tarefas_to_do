@@ -30,3 +30,6 @@ class AutenticacaoError(Exception):
 
 class TokenInvalidoError(AutenticacaoError):
     pass
+
+class CredenciaisInvalidasError(AutenticacaoError):
+    pass

@@ -16,9 +16,9 @@ class TarefaRepositorio:
         tarefa = self.session.scalars(comando).one_or_none()
         return tarefa
 
-    def nova_tarefa(self, nome: str, prioridade: int) -> TarefaModel:
+    def nova_tarefa(self, nome: str, prioridade: int, utilizador_id: int) -> TarefaModel:
         """criar uma nova tarefa"""
-        tarefa = TarefaModel(nome=nome, prioridade=prioridade)
+        tarefa = TarefaModel(nome=nome, prioridade=prioridade, utilizador_id=utilizador_id)
         self.session.add(tarefa)
         return tarefa
 
@@ -67,7 +67,7 @@ class TarefaRepositorio:
         comando = select(TarefaModel).where(TarefaModel.prioridade <= prioridade, TarefaModel.utilizador_id == utilizador_id).offset(skip).limit(limit)
         return list(self.session.scalars(comando).all())
 
-    def contar_tarefas_ativas_por_prioridade(self, utilizador_id: int, prioridade: int, skip: int, limit: int) -> int:
+    def contar_tarefas_ativas_por_prioridade(self, utilizador_id: int, prioridade: int) -> int:
         """Devolve a contagem de tarefas pendentes com a prioridade indicada"""
-        comando = select(func.count(TarefaModel)).where(TarefaModel.utilizador_id == utilizador_id, TarefaModel.prioridade == prioridade).offset(skip).limit(limit)
+        comando = select(func.count(TarefaModel.id)).where(TarefaModel.utilizador_id == utilizador_id, TarefaModel.prioridade == prioridade, TarefaModel.concluida == False)
         return self.session.execute(comando).scalar() or 0

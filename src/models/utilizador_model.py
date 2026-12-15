@@ -18,6 +18,8 @@ class UtilizadorModel(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True)
     password_hash: Mapped[str] = mapped_column(String(250))
 
+    cargo: Mapped[str] = mapped_column(String(120), nullable=True)
+
     tarefas: Mapped[list["TarefaModel"]] = relationship(back_populates="utilizador", cascade="all, delete-orphan", lazy="selectin")
 
     def __repr__(self):

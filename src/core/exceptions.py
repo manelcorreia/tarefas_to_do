@@ -22,6 +22,11 @@ class NomeUtilizadorJaEmUso(Exception):
 class UtilizadorNaoEncontrado(Exception):
     pass
 
+class PermissaoError(Exception):
+    pass
 
-class TokenInvalidoError(Exception):
+class AutenticacaoError(Exception):
+    pass
+
+class TokenInvalidoError(AutenticacaoError):
     pass

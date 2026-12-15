@@ -1,4 +1,5 @@
 import string
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, EmailStr, ConfigDict
 
@@ -41,6 +42,9 @@ class UtilizadorCreate(UtilizadorBaseModel):
 
         return valor
 
+class UtilizadorCreateComCargo(UtilizadorCreate):
+    cargo: Literal["admin"] | None = None
+
 class UtilizadorUpdate(BaseModel):
     nome: str | None = Field(default=None, min_length=3, max_length=120)
     nome_utilizador: str | None = Field(default=None, min_length=3, max_length=120)
@@ -80,10 +84,17 @@ class UtilizadorUpdate(BaseModel):
 
         return valor
 
+class UtilizadorUpdateComCargo(UtilizadorUpdate):
+    cargo: Literal["admin"] | None = None
+
 class UtilizadorResponse(UtilizadorBaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    cargo: str | None = None
 
 class UtilizadorDetalhe(UtilizadorResponse):
     tarefas: list[TarefaResponse] = []
+
+class ConfirmarPasswordRequest(BaseModel):
+    password: str

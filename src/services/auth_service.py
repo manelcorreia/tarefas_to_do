@@ -3,11 +3,11 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
-from core.exceptions import EmailJaEmUso, NomeUtilizadorJaEmUso, TokenInvalidoError
+from core.exceptions import EmailJaEmUso, NomeUtilizadorJaEmUso, TokenInvalidoError, CredenciaisInvalidasError
 from core.security import verify_password, hash_password, ler_token, criar_token
 from repositories.utilizador_repositorio import UtilizadorRepositorio
 from schemas.auth_schema import TokenResponse
-from schemas.utilizador_schema import UtilizadorCreate, UtilizadorResponse
+from schemas.utilizador_schema import UtilizadorResponse, UtilizadorCreateComCargo
 
 
 class AuthService:
@@ -15,7 +15,7 @@ class AuthService:
         self.session = session
         self.repositorio = repositorio
 
-    def fazer_registo(self, dados: UtilizadorCreate) -> UtilizadorResponse:
+    def fazer_registo(self, dados: UtilizadorCreateComCargo) -> UtilizadorResponse:
         if self.repositorio.obter_por_email(str(dados.email)):
             raise EmailJaEmUso("Já existe um utilizador registado com esse email")
 
@@ -23,7 +23,7 @@ class AuthService:
             raise NomeUtilizadorJaEmUso("Já existe um utilizador registado com esse nome de utilizador")
 
         try:
-            utilizador = self.repositorio.registar_utilizador(dados.nome, dados.nome_utilizador, str(dados.email), hash_password(dados.password))
+            utilizador = self.repositorio.registar_utilizador(dados.nome, dados.nome_utilizador, str(dados.email), hash_password(dados.password), dados.cargo)
 
             self.session.commit()
             self.session.refresh(utilizador)
@@ -32,11 +32,14 @@ class AuthService:
             self.session.rollback()
             raise
 
-    def fazer_login(self, email: str, password: str) -> UtilizadorResponse | None:
-        utilizador = self.repositorio.obter_por_email(email)
-        if utilizador and verify_password(password, utilizador.password_hash):
-            return UtilizadorResponse.model_validate(utilizador)
-        return None
+    def fazer_login(self, nome_utilizador: str, password: str) -> TokenResponse:
+        utilizador = self.repositorio.obter_por_nome_utilizador(nome_utilizador)
+        if utilizador is None:
+            raise CredenciaisInvalidasError("Credenciais Inválidas")
+
+        if verify_password(password, utilizador.password_hash):
+            return self._tokens(utilizador.id)
+        raise CredenciaisInvalidasError("Credenciais Inválidas")
 
     def refresh(self, refresh_token: str) -> TokenResponse:
         utilizador_id = ler_token(refresh_token, "refresh")

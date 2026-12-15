@@ -2,8 +2,9 @@ from fastapi import FastAPI, Request
 import uvicorn
 from fastapi.responses import JSONResponse
 
+from api.routers.auth_router import router as auth_router
 from core.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
-    TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, TokenInvalidoError
+    TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, AutenticacaoError
 from api.routers.tarefas import router as tarefas_router
 from api.routers.utilizadores import router_utilizador as utilizadores_router
 
@@ -15,6 +16,7 @@ app = FastAPI(
 
 app.include_router(tarefas_router)
 app.include_router(utilizadores_router)
+app.include_router(auth_router)
 
 @app.exception_handler(NaoExisteTarefaComID)
 async def nao_existe_tarefa_com_id(request: Request, exc: NaoExisteTarefaComID):
@@ -48,8 +50,8 @@ async def nome_utilizador_ja_registado(request: Request, exc: NomeUtilizadorJaEm
 async def utilizador_nao_encontrado(request: Request, exc: UtilizadorNaoEncontrado):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
-@app.exception_handler(TokenInvalidoError)
-async def token_invalido(request: Request, exc: TokenInvalidoError):
+@app.exception_handler(AutenticacaoError)
+async def erro_autenticacao(request: Request, exc: AutenticacaoError):
     return JSONResponse(status_code=401, content={"detail": str(exc)})
 
 @app.get("/")

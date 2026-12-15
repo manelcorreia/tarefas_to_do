@@ -11,12 +11,12 @@ class TarefaService:
         self.session = session
         self.repositorio = repositorio
 
-    def adicionar_nova_tarefa(self, dados: TarefaCreate) -> TarefaResponse:
-        if self.repositorio.obter_por_nome(dados.utilizador_id, dados.nome):
+    def adicionar_nova_tarefa(self, utilizador_id: int, dados: TarefaCreate) -> TarefaResponse:
+        if self.repositorio.obter_por_nome(utilizador_id, dados.nome):
             raise JaExisteTarefaComNome("Já existe uma tarefa registada com esse nome")
 
         try:
-            nova_tarefa = self.repositorio.nova_tarefa(dados.nome, dados.prioridade)
+            nova_tarefa = self.repositorio.nova_tarefa(dados.nome, dados.prioridade, utilizador_id)
             self.session.commit()
             self.session.refresh(nova_tarefa)
             schema = TarefaResponse.model_validate(nova_tarefa)
@@ -93,5 +93,5 @@ class TarefaService:
         tarefas = self.repositorio.ver_tarefas_max_prioridade(utilizador_id, prioridade, skip, limit)
         return [TarefaResponse.model_validate(t) for t in tarefas]
 
-    def numero_tarefas_pendentes_por_prioridade(self, utilizador_id: int, prioridade: int, skip: int, limit: int) -> int:
-        return self.repositorio.contar_tarefas_ativas_por_prioridade(utilizador_id, prioridade, skip, limit)
+    def numero_tarefas_pendentes_por_prioridade(self, utilizador_id: int, prioridade: int) -> int:
+        return self.repositorio.contar_tarefas_ativas_por_prioridade(utilizador_id, prioridade)

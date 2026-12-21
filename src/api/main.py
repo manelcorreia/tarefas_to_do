@@ -4,7 +4,8 @@ from fastapi.responses import JSONResponse
 
 from api.routers.auth_router import router as auth_router
 from core.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
-    TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, AutenticacaoError
+    TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, AutenticacaoError, \
+    DemasiadasTentativas
 from api.routers.tarefas import router as tarefas_router
 from api.routers.utilizadores import router_utilizador as utilizadores_router
 
@@ -53,6 +54,10 @@ async def utilizador_nao_encontrado(request: Request, exc: UtilizadorNaoEncontra
 @app.exception_handler(AutenticacaoError)
 async def erro_autenticacao(request: Request, exc: AutenticacaoError):
     return JSONResponse(status_code=401, content={"detail": str(exc)})
+
+@app.exception_handler(DemasiadasTentativas)
+async def login_bloqueado_por_demasiadas_tentativas(request: Request, exc: DemasiadasTentativas):
+    return JSONResponse(status_code=429, content={"detail": str(exc)})
 
 @app.get("/")
 def root():

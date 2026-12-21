@@ -5,6 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from core.engine import SessionLocal
 from core.exceptions import PermissaoError
+from core.rate_limit import LimitadorTentativas
 from repositories.tarefa_repositorio import TarefaRepositorio
 from repositories.utilizador_repositorio import UtilizadorRepositorio
 from schemas.utilizador_schema import UtilizadorResponse
@@ -13,6 +14,7 @@ from services.tarefa_service import TarefaService
 from services.utilizador_service import UtilizadorService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+limitador = LimitadorTentativas(5, 15 * 60)
 
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
@@ -38,7 +40,7 @@ UtilizadorServiceDep = Annotated[UtilizadorService, Depends(get_utilizador_servi
 
 def get_auth_service(db: DbSession) -> AuthService:
     repo = UtilizadorRepositorio(db)
-    return AuthService(db, repo)
+    return AuthService(db, repo, limitador)
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
 

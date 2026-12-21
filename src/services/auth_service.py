@@ -3,7 +3,9 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from core.config import ACCESS_TOKEN_MINUTES, REFRESH_TOKEN_DAYS
-from core.exceptions import EmailJaEmUso, NomeUtilizadorJaEmUso, TokenInvalidoError, CredenciaisInvalidasError
+from core.exceptions import EmailJaEmUso, NomeUtilizadorJaEmUso, TokenInvalidoError, CredenciaisInvalidasError, \
+    DemasiadasTentativas
+from core.rate_limit import LimitadorTentativas
 from core.security import verify_password, hash_password, ler_token, criar_token
 from repositories.utilizador_repositorio import UtilizadorRepositorio
 from schemas.auth_schema import TokenResponse
@@ -11,9 +13,10 @@ from schemas.utilizador_schema import UtilizadorResponse, UtilizadorCreateComCar
 
 
 class AuthService:
-    def __init__(self, session: Session, repositorio: UtilizadorRepositorio):
+    def __init__(self, session: Session, repositorio: UtilizadorRepositorio, limitador: LimitadorTentativas):
         self.session = session
         self.repositorio = repositorio
+        self.limitador = limitador
 
     def fazer_registo(self, dados: UtilizadorCreateComCargo) -> UtilizadorResponse:
         if self.repositorio.obter_por_email(str(dados.email)):
@@ -33,12 +36,17 @@ class AuthService:
             raise
 
     def fazer_login(self, nome_utilizador: str, password: str) -> TokenResponse:
+        if self.limitador.bloqueado(nome_utilizador):
+            raise DemasiadasTentativas("Login bloqueado por demasiadas tentativas. tente mais tarde")
+
         utilizador = self.repositorio.obter_por_nome_utilizador(nome_utilizador)
         if utilizador is None:
             raise CredenciaisInvalidasError("Credenciais Inválidas")
 
         if verify_password(password, utilizador.password_hash):
+            self.limitador.limpar(nome_utilizador)
             return self._tokens(utilizador.id)
+        self.limitador.registar_falhas(nome_utilizador)
         raise CredenciaisInvalidasError("Credenciais Inválidas")
 
     def refresh(self, refresh_token: str) -> TokenResponse:

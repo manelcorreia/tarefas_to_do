@@ -14,7 +14,7 @@ def login(form: OAuthFormDep, service: AuthServiceDep) -> TokenResponse:
     return service.fazer_login(form.username, form.password)
 
 @router.post("/registo", response_model=UtilizadorResponse, status_code=status.HTTP_201_CREATED)
-def registo(_: AdminDep, utilizador: UtilizadorCreateComCargo, service: AuthServiceDep) -> UtilizadorResponse:
+def registo(utilizador: UtilizadorCreateComCargo, service: AuthServiceDep) -> UtilizadorResponse:
     return service.fazer_registo(utilizador)
 
 @router.post("/refresh", response_model=TokenResponse, status_code=status.HTTP_200_OK)

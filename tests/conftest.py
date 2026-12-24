@@ -1,5 +1,9 @@
 import pytest
 import os
+
+os.environ.setdefault("SECRET_KEY", "chave-so-para-testes")
+os.environ.setdefault("DATABASE_URL", "sqlite://")
+
 from sqlalchemy import create_engine, event
 from sqlalchemy.pool import StaticPool
 from sqlalchemy.orm import sessionmaker
@@ -10,9 +14,6 @@ from src.models.tarefa_model import TarefaModel
 from src.models.tarefa_model import Base
 from src.repositories.tarefa_repositorio import TarefaRepositorio
 from src.repositories.utilizador_repositorio import UtilizadorRepositorio
-
-os.environ.setdefault("SECRET_KEY", "chave-so-para-testes")
-os.environ.setdefault("DATABASE_URL", "sqlite://")
 
 @pytest.fixture
 def session():
@@ -69,11 +70,12 @@ def repo_utilizador(session):
     return UtilizadorRepositorio(session)
 
 @pytest.fixture
-def token_de(client, session):
+def token_de(client, session_factory):
     """Cria um utilizador na BD, faz login e devolve o cabeçalho de autorização"""
-    def _token(email:str, password: str = "Segredo123", cargo: str = None):
+    def _token(email:str, password: str = "Segredo123", cargo: str | None = None):
         with session_factory() as s:
-            s.add(UtilizadorModel(nome="Teste", nome_utilizador=email.split("@")[0], email=email, password_hash=hash_password(password), cargo=cargo))
+            nome_utilizador = email.split("@")[0]
+            s.add(UtilizadorModel(nome="Teste", nome_utilizador=nome_utilizador, email=email, password_hash=hash_password(password), cargo=cargo))
 
             s.commit()
 

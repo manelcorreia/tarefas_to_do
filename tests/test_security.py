@@ -2,8 +2,8 @@ from datetime import timedelta
 
 import pytest
 
-from core.exceptions import TokenInvalidoError
-from core.security import hash_password, verify_password, criar_token, ler_token
+from src.core.exceptions import TokenInvalidoError
+from src.core.security import hash_password, verify_password, criar_token, ler_token
 
 
 # passwords e hash
@@ -55,18 +55,18 @@ def test_token_adulterado_e_recusado():
 
 # teste à api
 
-def test_me_sem_token_da_401(client):
-    assert client.get("/auth/me").status_code == 401
+def test_eu_sem_token_da_401(client):
+    assert client.get("/auth/eu").status_code == 401
 
-def test_me_com_token_valido(client, token_de):
+def test_eu_com_token_valido(client, token_de):
     cabecalho = token_de("manu@gmail.com")
 
-    resposta = client.get("/auth/me", headers=cabecalho)
+    resposta = client.get("/auth/eu", headers=cabecalho)
 
     assert resposta.status_code == 200
     assert resposta.json()["email"] == "manu@gmail.com"
 
-def test_me_com_token_lixo_da_401(client):
-    resposta = client.get("/auth/me", headers={"Authorization": "Bearer lixo"})
+def test_eu_com_token_lixo_da_401(client):
+    resposta = client.get("/auth/eu", headers={"Authorization": "Bearer lixo"})
 
     assert resposta.status_code == 401

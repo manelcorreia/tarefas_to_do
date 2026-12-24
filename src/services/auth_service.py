@@ -9,7 +9,7 @@ from core.rate_limit import LimitadorTentativas
 from core.security import verify_password, hash_password, ler_token, criar_token
 from repositories.utilizador_repositorio import UtilizadorRepositorio
 from schemas.auth_schema import TokenResponse
-from schemas.utilizador_schema import UtilizadorResponse, UtilizadorCreateComCargo
+from schemas.utilizador_schema import UtilizadorResponse, UtilizadorCreate
 
 
 class AuthService:
@@ -18,7 +18,7 @@ class AuthService:
         self.repositorio = repositorio
         self.limitador = limitador
 
-    def fazer_registo(self, dados: UtilizadorCreateComCargo) -> UtilizadorResponse:
+    def fazer_registo(self, dados: UtilizadorCreate) -> UtilizadorResponse:
         if self.repositorio.obter_por_email(str(dados.email)):
             raise EmailJaEmUso("Já existe um utilizador registado com esse email")
 
@@ -26,7 +26,7 @@ class AuthService:
             raise NomeUtilizadorJaEmUso("Já existe um utilizador registado com esse nome de utilizador")
 
         try:
-            utilizador = self.repositorio.registar_utilizador(dados.nome, dados.nome_utilizador, str(dados.email), hash_password(dados.password), dados.cargo)
+            utilizador = self.repositorio.registar_utilizador(dados.nome, dados.nome_utilizador, str(dados.email), hash_password(dados.password), "user")
 
             self.session.commit()
             self.session.refresh(utilizador)

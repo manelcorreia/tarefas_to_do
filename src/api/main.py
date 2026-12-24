@@ -2,12 +2,12 @@ from fastapi import FastAPI, Request
 import uvicorn
 from fastapi.responses import JSONResponse
 
-from api.routers.auth_router import router as auth_router
-from core.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
+from src.api.routers.auth_router import router as auth_router
+from src.core.exceptions import NaoExisteTarefaComID, JaExisteTarefaComNome, TarefaJaTemEssaPrioridade, TarefaNaoConcluida, \
     TarefaJaConcluida, EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado, AutenticacaoError, \
-    DemasiadasTentativas
-from api.routers.tarefas import router as tarefas_router
-from api.routers.utilizadores import router_utilizador as utilizadores_router
+    DemasiadasTentativas, TokenInvalidoError, PermissaoError
+from src.api.routers.tarefas import router as tarefas_router
+from src.api.routers.utilizadores import router_utilizador as utilizadores_router
 
 app = FastAPI(
     title="API Gestão de Tarefas To-Do",
@@ -58,6 +58,14 @@ async def erro_autenticacao(request: Request, exc: AutenticacaoError):
 @app.exception_handler(DemasiadasTentativas)
 async def login_bloqueado_por_demasiadas_tentativas(request: Request, exc: DemasiadasTentativas):
     return JSONResponse(status_code=429, content={"detail": str(exc)})
+
+@app.exception_handler(TokenInvalidoError)
+async def token_invalido(request: Request, exc: TokenInvalidoError):
+    return JSONResponse(status_code=401, content={"detail": str(exc)})
+
+@app.exception_handler(PermissaoError)
+async def token_invalido(request: Request, exc: PermissaoError):
+    return JSONResponse(status_code=403, content={"detail": str(exc)})
 
 @app.get("/")
 def root():

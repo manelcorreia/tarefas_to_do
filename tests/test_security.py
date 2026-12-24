@@ -52,3 +52,21 @@ def test_token_adulterado_e_recusado():
     adulterado = token[:3] + ("AAA" if not token.endswith("AAA") else "BBB")
     with pytest.raises(TokenInvalidoError):
         ler_token(adulterado, "access")
+
+# teste à api
+
+def test_me_sem_token_da_401(client):
+    assert client.get("/auth/me").status_code == 401
+
+def test_me_com_token_valido(client, token_de):
+    cabecalho = token_de("manu@gmail.com")
+
+    resposta = client.get("/auth/me", headers=cabecalho)
+
+    assert resposta.status_code == 200
+    assert resposta.json()["email"] == "manu@gmail.com"
+
+def test_me_com_token_lixo_da_401(client):
+    resposta = client.get("/auth/me", headers={"Authorization": "Bearer lixo"})
+
+    assert resposta.status_code == 401

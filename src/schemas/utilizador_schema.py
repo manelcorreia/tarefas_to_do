@@ -43,7 +43,7 @@ class UtilizadorCreate(UtilizadorBaseModel):
         return valor
 
 class UtilizadorCreateComCargo(UtilizadorCreate):
-    cargo: Literal["admin"] | None = None
+    cargo: Literal["admin"] | None = "user"
 
 class UtilizadorUpdate(BaseModel):
     nome: str | None = Field(default=None, min_length=3, max_length=120)

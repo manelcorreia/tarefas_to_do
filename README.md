@@ -38,6 +38,14 @@ Desenvolvi este projeto para evoluir e consolidar os conhecimentos que tenho de 
 
 ---
 
+## 🔐 Segurança, Perfis e Migrações
+
+* **Coluna `cargo`:** em `utilizadores`, `cargo` é `VARCHAR(120)`, `NOT NULL` com valor por omissão `'user'` no servidor (`server_default`), mantendo o registo público preso a `"user"` e normalizando valores vazios/nulos na camada de aplicação.
+* **Migrações Alembic:** após alinhar o histórico de revisões e recriar as tabelas no schema `public` do PostgreSQL, a base de dados fica sincronizada com `alembic upgrade head`.
+* **Testes:** os testes de API usam `dependency_overrides` com SQLite em memória para não depender do estado do PostgreSQL local.
+
+---
+
 ## 🛠️ Tecnologias Utilizadas
 
 Lista as principais linguagens, frameworks e ferramentas que usaste:

@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 
-from core.exceptions import JaExisteTarefaComNome, NaoExisteTarefaComID, TarefaJaTemEssaPrioridade, TarefaJaConcluida, \
+from src.core.exceptions import JaExisteTarefaComNome, NaoExisteTarefaComID, TarefaJaTemEssaPrioridade, TarefaJaConcluida, \
     TarefaNaoConcluida
-from repositories.tarefa_repositorio import TarefaRepositorio
-from repositories.utilizador_repositorio import UtilizadorRepositorio
-from schemas.tarefa_schema import TarefaCreate, TarefaResponse, TarefaUpdate
+from src.repositories.tarefa_repositorio import TarefaRepositorio
+from src.repositories.utilizador_repositorio import UtilizadorRepositorio
+from src.schemas.tarefa_schema import TarefaCreate, TarefaResponse, TarefaUpdate
 
 
 class TarefaService:

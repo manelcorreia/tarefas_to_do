@@ -1,7 +1,7 @@
 from typing import Annotated
 from fastapi import APIRouter, Query, status
-from api.dependencies import TarefaServiceDep, CurrentUser
-from schemas.tarefa_schema import TarefaResponse, TarefaCreate, TarefaUpdate
+from src.api.dependencies import TarefaServiceDep, CurrentUser
+from src.schemas.tarefa_schema import TarefaResponse, TarefaCreate, TarefaUpdate
 
 router = APIRouter(prefix="/tarefas", tags=["tarefas"])
 

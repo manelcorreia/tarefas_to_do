@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
-from schemas.utilizador_schema import UtilizadorResponse, UtilizadorDetalhe, UtilizadorUpdate, ConfirmarPasswordRequest
-from api.dependencies import UtilizadorServiceDep, CurrentUser
+from src.schemas.utilizador_schema import UtilizadorResponse, UtilizadorDetalhe, UtilizadorUpdate, ConfirmarPasswordRequest
+from src.api.dependencies import UtilizadorServiceDep, CurrentUser
 
 router_utilizador = APIRouter(prefix="/utilizador", tags=["utilizador"])
 

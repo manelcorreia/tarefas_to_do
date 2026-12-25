@@ -3,15 +3,15 @@ from typing import Annotated
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from core.engine import SessionLocal
-from core.exceptions import PermissaoError
-from core.rate_limit import LimitadorTentativas
-from repositories.tarefa_repositorio import TarefaRepositorio
-from repositories.utilizador_repositorio import UtilizadorRepositorio
-from schemas.utilizador_schema import UtilizadorResponse
-from services.auth_service import AuthService
-from services.tarefa_service import TarefaService
-from services.utilizador_service import UtilizadorService
+from src.core.engine import SessionLocal
+from src.core.exceptions import PermissaoError
+from src.core.rate_limit import LimitadorTentativas
+from src.repositories.tarefa_repositorio import TarefaRepositorio
+from src.repositories.utilizador_repositorio import UtilizadorRepositorio
+from src.schemas.utilizador_schema import UtilizadorResponse
+from src.services.auth_service import AuthService
+from src.services.tarefa_service import TarefaService
+from src.services.utilizador_service import UtilizadorService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 limitador = LimitadorTentativas(5, 15 * 60)

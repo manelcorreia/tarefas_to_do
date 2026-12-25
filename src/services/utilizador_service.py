@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session
 
-from core.exceptions import EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado
-from core.security import hash_password, verify_password
-from repositories.utilizador_repositorio import UtilizadorRepositorio
-from schemas.utilizador_schema import UtilizadorResponse, UtilizadorUpdate, UtilizadorDetalhe
+from src.core.exceptions import EmailJaEmUso, NomeUtilizadorJaEmUso, UtilizadorNaoEncontrado
+from src.core.security import hash_password, verify_password
+from src.repositories.utilizador_repositorio import UtilizadorRepositorio
+from src.schemas.utilizador_schema import UtilizadorResponse, UtilizadorUpdate, UtilizadorDetalhe
 
 
 class UtilizadorService:

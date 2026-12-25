@@ -1,7 +1,6 @@
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 from src.models.tarefa_model import TarefaModel
-from src.schemas.tarefa_schema import TarefaCreate, TarefaUpdate
 
 class TarefaRepositorio:
     def __init__(self, session: Session):

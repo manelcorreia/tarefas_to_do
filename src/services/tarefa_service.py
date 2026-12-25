@@ -3,13 +3,15 @@ from sqlalchemy.orm import Session
 from core.exceptions import JaExisteTarefaComNome, NaoExisteTarefaComID, TarefaJaTemEssaPrioridade, TarefaJaConcluida, \
     TarefaNaoConcluida
 from repositories.tarefa_repositorio import TarefaRepositorio
+from repositories.utilizador_repositorio import UtilizadorRepositorio
 from schemas.tarefa_schema import TarefaCreate, TarefaResponse, TarefaUpdate
 
 
 class TarefaService:
-    def __init__(self, session: Session, repositorio: TarefaRepositorio):
+    def __init__(self, session: Session, repositorio: TarefaRepositorio, repo_utilizadores: UtilizadorRepositorio):
         self.session = session
         self.repositorio = repositorio
+        self.repo_utilizadores = repo_utilizadores
 
     def adicionar_nova_tarefa(self, utilizador_id: int, dados: TarefaCreate) -> TarefaResponse:
         if self.repositorio.obter_por_nome(utilizador_id, dados.nome):
@@ -28,9 +30,14 @@ class TarefaService:
 
     def remover_tarefa(self, utilizador_id: int, tarefa_id: int):
         try:
-            tarefa = self.repositorio.obter_por_id(utilizador_id, tarefa_id)
+            utilizador = self.repo_utilizadores.obter_utilizador_por_id(utilizador_id)
+            if utilizador.cargo == "admin":
+                tarefa = self.repositorio.obter_por_id_de_qualquer_dono(tarefa_id)
+            else:
+                tarefa = self.repositorio.obter_por_id(utilizador_id, tarefa_id)
+
             if not tarefa:
-                raise NaoExisteTarefaComID("Não existe tarefa com esse id")
+                raise NaoExisteTarefaComID("Não tem nenhum tarefa com esse id")
 
             self.repositorio.remover(tarefa)
             self.session.commit()

@@ -71,3 +71,6 @@ class TarefaRepositorio:
         """Devolve a contagem de tarefas pendentes com a prioridade indicada"""
         comando = select(func.count(TarefaModel.id)).where(TarefaModel.utilizador_id == utilizador_id, TarefaModel.prioridade == prioridade, TarefaModel.concluida == False)
         return self.session.execute(comando).scalar() or 0
+
+    def obter_por_id_de_qualquer_dono(self, tarefa_id: int) -> TarefaModel | None:
+        return self.session.get(TarefaModel, tarefa_id)
